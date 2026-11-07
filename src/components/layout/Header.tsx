@@ -12,14 +12,11 @@ import {
   Building2,
   Home,
   Calculator,
-  Compass,
   ChevronRight,
-  TrendingUp,
-  ShieldCheck,
   User,
   LogOut,
   LayoutDashboard,
-  Info,
+  ArrowRight,
 } from 'lucide-react';
 import { buildWhatsAppUrl } from '@/lib/formatters';
 
@@ -82,13 +79,11 @@ export default function Header({
   };
 
   const navLinks = [
-    { label: 'Rental Apartments', href: '/#rental-listings', icon: Home, priority: true },
-    { label: 'Airbnb Takeovers', href: '/properties', icon: Building2, priority: true },
-    { label: 'Locations', href: '/locations', icon: Compass, priority: true },
-    { label: 'Calculator', href: '/calculator', icon: Calculator, priority: true },
-    { label: 'Why Invest', href: '/why-invest', icon: TrendingUp, priority: false },
-    { label: 'About Us', href: '/about', icon: Info, priority: false },
-    { label: 'Contact', href: '/contact', icon: Phone, priority: true },
+    { label: 'Home', href: '/', icon: Home },
+    { label: 'Rentals', href: '/rentals', icon: Home },
+    { label: 'Airbnbs', href: '/airbnbs', icon: Building2 },
+    { label: 'Calc', href: '/calculator', icon: Calculator },
+    { label: 'Contact Us', href: '/contact', icon: Phone },
   ];
 
   const whatsappLink = buildWhatsAppUrl(
@@ -100,31 +95,33 @@ export default function Header({
     <header
       className={`sticky top-0 z-50 transition-all duration-300 ${
         scrolled
-          ? 'bg-brand-navy/95 backdrop-blur-md shadow-xl border-b border-brand-muted/30 py-3'
-          : 'bg-brand-navy border-b border-white/10 py-4'
+          ? 'bg-brand-navy/95 backdrop-blur-xl shadow-xl shadow-brand-darkest/20 border-b border-white/10 py-2.5'
+          : 'bg-brand-navy/90 backdrop-blur-lg border-b border-white/10 py-3.5'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-4">
           {/* Logo */}
           <div className="flex-shrink-0">
             <BrandLogo variant="light" size="md" />
           </div>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center space-x-0.5 xl:space-x-1.5">
+          {/* Desktop Floating Pill Navigation */}
+          <nav className="hidden lg:flex items-center p-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md shadow-inner">
             {navLinks.map((item) => {
-              const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
+              const isActive =
+                item.href === '/'
+                  ? pathname === '/'
+                  : pathname === item.href || pathname.startsWith(item.href);
+
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`px-2 xl:px-3 py-2 rounded-lg text-xs xl:text-sm font-medium transition-colors whitespace-nowrap ${
-                    !item.priority ? 'hidden xl:inline-block' : 'inline-block'
-                  } ${
+                  className={`px-4 xl:px-5 py-2 rounded-full text-sm xl:text-base font-semibold transition-all whitespace-nowrap ${
                     isActive
-                      ? 'text-sky-400 bg-brand-royal/50'
-                      : 'text-slate-200 hover:text-white hover:bg-brand-royal/30'
+                      ? 'bg-white text-brand-darkest font-bold shadow-sm scale-[1.02]'
+                      : 'text-white/85 hover:text-white hover:bg-white/10'
                   }`}
                 >
                   {item.label}
@@ -133,79 +130,83 @@ export default function Header({
             })}
           </nav>
 
-          {/* Action CTAs */}
+          {/* Desktop Right Action Area: User + High Impact Pill Button */}
           <div className="hidden lg:flex items-center space-x-3">
-            {/* WhatsApp Quick Link */}
+            {/* Direct WhatsApp Pill */}
             <a
               href={whatsappLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 hover:bg-emerald-900/60 transition-all shadow-sm"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold text-emerald-300 bg-emerald-950/70 border border-emerald-500/40 hover:bg-emerald-900/70 transition-all shadow-sm"
               title="Chat directly on WhatsApp"
             >
-              <span className="relative flex h-2 w-2">
+              <span className="relative flex h-2.5 w-2.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
               </span>
-              <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
-              <span>WhatsApp</span>
+              <MessageCircle className="w-4 h-4 text-emerald-400" />
+              <span>+254100382352</span>
             </a>
 
-            {/* Auth Buttons */}
+            {/* Auth / Account */}
             {currentUser ? (
-              <div className="flex items-center gap-2 border-l border-white/15 pl-3">
+              <div className="flex items-center gap-2 pl-1">
                 <Link
                   href="/dashboard"
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 shadow-md transition-all"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold bg-white text-brand-navy hover:bg-slate-100 transition-all shadow-sm"
                 >
-                  <LayoutDashboard className="w-3.5 h-3.5" />
-                  <span>My Dashboard</span>
+                  <LayoutDashboard className="w-4 h-4" />
+                  <span>Dashboard</span>
                 </Link>
                 <button
                   onClick={handleLogout}
                   title="Sign Out"
-                  className="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                  className="p-2 rounded-full text-white/70 hover:text-rose-400 hover:bg-white/10 transition-colors"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-2 border-l border-white/15 pl-3">
+              <div className="flex items-center gap-2">
                 <Link
                   href="/login"
-                  className="px-3 py-2 rounded-lg text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition-colors"
+                  className="p-2.5 rounded-full text-white/80 hover:text-white hover:bg-white/10 transition-colors"
+                  title="Sign In"
                 >
-                  Login
+                  <User className="w-5 h-5" />
                 </Link>
                 <Link
-                  href="/register"
-                  className="inline-flex items-center justify-center px-3.5 py-2 text-xs font-bold rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 transition-all shadow-md shadow-sky-500/20 active:scale-[0.98]"
+                  href="/rentals"
+                  className="inline-flex items-center justify-center px-5 py-2.5 text-sm font-bold rounded-full bg-[#10B981] hover:bg-[#059669] text-white transition-all shadow-md shadow-emerald-500/20 active:scale-[0.98]"
                 >
-                  Register
+                  <span>Browse Units</span>
+                  <ArrowRight className="w-4 h-4 ml-1.5" />
                 </Link>
               </div>
             )}
           </div>
 
-          {/* Mobile Menu Button */}
+          {/* Mobile Menu Actions */}
           <div className="flex items-center gap-2 lg:hidden">
             <a
               href={whatsappLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2 text-emerald-400 bg-emerald-950/70 border border-emerald-500/30 rounded-lg"
+              className="p-2 text-emerald-400 bg-emerald-950/70 border border-emerald-500/30 rounded-full"
               aria-label="Chat on WhatsApp"
             >
-              <MessageCircle className="w-5 h-5" />
+              <MessageCircle className="w-4 h-4" />
             </a>
 
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-brand-royal/60 focus:outline-none"
+              className="p-2 rounded-full text-white bg-white/10 hover:bg-white/20 border border-white/15 focus:outline-none"
               aria-label="Toggle Navigation Menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-primary-navigation"
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
@@ -213,60 +214,67 @@ export default function Header({
 
       {/* Mobile Menu Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-brand-navy border-b border-brand-muted/40 px-4 pt-3 pb-6 space-y-3 animate-in slide-in-from-top duration-200">
+        <div
+          id="mobile-primary-navigation"
+          className="lg:hidden bg-brand-navy/98 backdrop-blur-2xl border-b border-white/15 px-4 pt-4 pb-6 space-y-4 animate-in slide-in-from-top duration-200"
+        >
           <div className="space-y-1">
             {navLinks.map((item) => {
               const Icon = item.icon;
-              const isActive = pathname === item.href;
+              const isActive =
+                item.href === '/'
+                  ? pathname === '/'
+                  : pathname === item.href || pathname.startsWith(item.href);
+
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-base font-medium ${
+                  className={`flex items-center justify-between px-5 py-3 rounded-full text-base font-semibold transition-colors ${
                     isActive
-                      ? 'bg-brand-royal text-sky-300 font-semibold'
-                      : 'text-slate-200 hover:bg-brand-royal/40 hover:text-white'
+                      ? 'bg-white text-brand-darkest font-bold shadow'
+                      : 'text-white/85 hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    {Icon && <Icon className="w-5 h-5 text-sky-400" />}
+                    {Icon && <Icon className={`w-5 h-5 ${isActive ? 'text-brand-navy' : 'text-sky-400'}`} />}
                     <span>{item.label}</span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400" />
+                  <ChevronRight className="w-5 h-5 opacity-60" />
                 </Link>
               );
             })}
           </div>
 
-          <div className="pt-3 border-t border-brand-muted/40 space-y-2">
+          <div className="pt-4 border-t border-white/10 space-y-2.5">
             {currentUser ? (
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 <Link
                   href="/dashboard"
-                  className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-sky-500 text-slate-950 font-bold text-sm shadow-md"
+                  className="w-full flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-white text-brand-navy font-bold text-base shadow-md"
                 >
                   <LayoutDashboard className="w-4 h-4" />
                   <span>My Dashboard ({currentUser.name})</span>
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg border border-rose-500/30 text-rose-400 font-semibold text-xs"
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-5 rounded-full border border-rose-500/30 text-rose-400 font-semibold text-sm"
                 >
                   <LogOut className="w-4 h-4" />
                   <span>Logout</span>
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2.5">
                 <Link
                   href="/login"
-                  className="flex items-center justify-center py-2.5 px-4 rounded-lg border border-white/20 text-white font-bold text-xs"
+                  className="flex items-center justify-center py-3 px-5 rounded-full border border-white/20 text-white font-bold text-sm hover:bg-white/10"
                 >
-                  Login
+                  Sign In
                 </Link>
                 <Link
                   href="/register"
-                  className="flex items-center justify-center py-2.5 px-4 rounded-lg bg-sky-500 text-slate-950 font-bold text-xs"
+                  className="flex items-center justify-center py-3 px-5 rounded-full bg-emerald-500 text-slate-950 font-bold text-sm shadow"
                 >
                   Register
                 </Link>
@@ -277,16 +285,16 @@ export default function Header({
               href={whatsappLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm"
+              className="w-full flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-base shadow"
             >
-              <MessageCircle className="w-4 h-4" />
-              Chat on WhatsApp (+254100382352)
+              <MessageCircle className="w-5 h-5" />
+              <span>Chat on WhatsApp (+254100382352)</span>
             </a>
 
-            <div className="pt-2 flex justify-between items-center text-xs text-slate-400 px-1">
+            <div className="pt-2 flex justify-between items-center text-xs text-white/60 px-2">
               <span>Support: {phoneNumber}</span>
               <Link href="/admin/login" className="text-sky-400 hover:underline">
-                Admin Portal
+                Admin
               </Link>
             </div>
           </div>

@@ -11,19 +11,20 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: 'Rentals Kenya | Houses & Apartments for Rent in Kenya | Airbnb Setups',
+    default: 'Rentals Kenya | Homes for Rent Across Kenya',
     template: '%s | Rentals Kenya',
   },
   description:
-    'Kenya\'s premier platform for rental apartments and houses, plus turnkey Airbnb business takeovers and furnished setups for sale across Nairobi and prime locations.',
+    'Find available apartments and houses for rent across Kenya. Search by location, property type, monthly budget and bedrooms.',
   keywords: [
     'Apartments for rent Kenya',
     'Houses for rent Nairobi',
     'Rental houses Kenya',
     'Kilimani apartments for rent',
     'Westlands rentals Nairobi',
+    'Apartments for rent in Nairobi',
+    'Houses for rent in Kenya',
     'Airbnb business takeovers Kenya',
-    'Furnished setups for sale Nairobi',
     'Rentals.ke',
     'Rentals Kenya',
   ],
@@ -33,16 +34,16 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_KE',
     url: 'https://rentalsinkenya.co.ke',
-    title: 'Rentals Kenya | Houses & Apartments for Rent in Kenya | Airbnb Setups',
+    title: 'Rentals Kenya | Homes for Rent Across Kenya',
     description:
-      'Discover verified rental apartments and houses across Kenya, alongside turnkey Airbnb business takeovers and furnished setups for sale.',
+      'Find available rental apartments and houses across Kenya. Browse Airbnb setups and business takeovers separately.',
     siteName: 'Rentals Kenya',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Rentals Kenya | Houses & Apartments for Rent in Kenya | Airbnb Setups',
+    title: 'Rentals Kenya | Homes for Rent Across Kenya',
     description:
-      'Discover verified rental apartments and houses across Kenya, alongside turnkey Airbnb business takeovers and furnished setups for sale.',
+      'Find available rental apartments and houses across Kenya. Browse Airbnb setups and business takeovers separately.',
   },
   robots: {
     index: true,
@@ -57,7 +58,15 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="scroll-smooth">
-      <body className="antialiased min-h-screen flex flex-col font-sans bg-slate-50 text-slate-900">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="antialiased min-h-screen flex flex-col font-sans bg-[#F8F9FA] text-slate-900 selection:bg-brand-navy selection:text-white">
         {children}
       </body>
     </html>

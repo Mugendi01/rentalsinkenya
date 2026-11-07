@@ -105,7 +105,7 @@ export default function BrandLogo({
               isLight ? 'text-sky-200/80' : 'text-slate-500'
             }`}
           >
-            Airbnb & Rental Investments
+            Rental Homes & Airbnb Setups
           </span>
         )}
       </div>

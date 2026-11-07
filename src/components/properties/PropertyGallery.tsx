@@ -15,7 +15,7 @@ export default function PropertyGallery({ images, title }: PropertyGalleryProps)
 
   if (!images || images.length === 0) {
     return (
-      <div className="aspect-[16/9] w-full rounded-2xl bg-slate-200 flex items-center justify-center text-slate-400 text-sm">
+      <div className="aspect-[16/10] sm:aspect-[16/9] w-full rounded-[2.5rem] bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 text-sm">
         No images available
       </div>
     );
@@ -32,10 +32,10 @@ export default function PropertyGallery({ images, title }: PropertyGalleryProps)
   };
 
   return (
-    <div className="space-y-3 select-none">
+    <div className="space-y-4 select-none">
       {/* Main Large Image Display */}
       <div
-        className="relative aspect-[16/10] sm:aspect-[16/9] w-full rounded-2xl overflow-hidden bg-slate-900 cursor-pointer group shadow-lg"
+        className="relative aspect-[16/10] sm:aspect-[16/9] w-full rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden bg-slate-900 cursor-pointer group shadow-md border border-slate-200/80"
         onClick={() => setIsLightboxOpen(true)}
       >
         <Image
@@ -44,43 +44,43 @@ export default function PropertyGallery({ images, title }: PropertyGalleryProps)
           fill
           priority
           sizes="(max-width: 1200px) 100vw, 800px"
-          className="object-cover group-hover:scale-105 transition-transform duration-500"
+          className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10 opacity-60 group-hover:opacity-40 transition-opacity" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10 opacity-50 group-hover:opacity-30 transition-opacity" />
 
-        {/* View Fullscreen Button */}
+        {/* View Fullscreen Pill Button */}
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             setIsLightboxOpen(true);
           }}
-          className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-900 text-white text-xs font-semibold backdrop-blur-md transition-all shadow-md"
+          className="absolute bottom-5 right-5 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-darkest/85 hover:bg-brand-darkest text-white text-xs font-bold backdrop-blur-md transition-all shadow-lg"
         >
           <Maximize2 className="w-3.5 h-3.5" />
-          <span>View Fullscreen ({currentIndex + 1}/{images.length})</span>
+          <span>View Gallery ({currentIndex + 1}/{images.length})</span>
         </button>
       </div>
 
       {/* Thumbnails Strip */}
       {images.length > 1 && (
-        <div className="flex gap-2.5 overflow-x-auto pb-2 scrollbar-thin">
+        <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-thin">
           {images.map((img, index) => (
             <button
               key={img.id || index}
               type="button"
               onClick={() => setCurrentIndex(index)}
-              className={`relative flex-shrink-0 w-20 sm:w-24 aspect-[16/10] rounded-xl overflow-hidden border-2 transition-all ${
+              className={`relative flex-shrink-0 w-24 sm:w-28 aspect-[16/10] rounded-2xl overflow-hidden border-2 transition-all ${
                 index === currentIndex
-                  ? 'border-sky-500 ring-2 ring-sky-500/20 scale-105'
-                  : 'border-transparent opacity-70 hover:opacity-100'
+                  ? 'border-brand-darkest ring-2 ring-brand-darkest/20 scale-105 shadow-sm'
+                  : 'border-transparent opacity-65 hover:opacity-100'
               }`}
             >
               <Image
                 src={img.imageUrl}
                 alt={`Thumbnail ${index + 1}`}
                 fill
-                sizes="100px"
+                sizes="120px"
                 className="object-cover"
               />
             </button>
@@ -93,7 +93,7 @@ export default function PropertyGallery({ images, title }: PropertyGalleryProps)
         <div className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4">
           <button
             onClick={() => setIsLightboxOpen(false)}
-            className="absolute top-5 right-5 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors z-50"
+            className="absolute top-5 right-5 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors z-50"
             aria-label="Close Lightbox"
           >
             <X className="w-6 h-6" />

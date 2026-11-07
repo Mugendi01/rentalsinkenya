@@ -6,16 +6,11 @@ import { useRouter } from 'next/navigation';
 import {
   User,
   Inbox,
-  Calendar,
   Bookmark,
-  Settings,
   CheckCircle2,
   AlertCircle,
-  Clock,
   MessageCircle,
-  ExternalLink,
   Phone,
-  Mail,
   Building2,
   LogOut,
   Loader2,
@@ -29,7 +24,7 @@ import { formatKES, buildWhatsAppUrl, formatDateTime } from '@/lib/formatters';
 export default function DashboardPage() {
   const router = useRouter();
 
-  const [activeTab, setActiveTab] = useState<'enquiries' | 'viewings' | 'saved' | 'profile'>('enquiries');
+  const [activeTab, setActiveTab] = useState<'enquiries' | 'saved' | 'profile'>('enquiries');
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<any>(null);
   const [enquiries, setEnquiries] = useState<any[]>([]);
@@ -53,7 +48,6 @@ export default function DashboardPage() {
     try {
       setLoading(true);
 
-      // 1. Fetch User Profile
       const userRes = await fetch('/api/auth/user');
       if (userRes.status === 401) {
         router.push('/login?redirect=/dashboard');
@@ -71,14 +65,12 @@ export default function DashboardPage() {
         });
       }
 
-      // 2. Fetch User Enquiries
       const enquiriesRes = await fetch('/api/enquiries');
       if (enquiriesRes.ok) {
         const enqData = await enquiriesRes.json();
         setEnquiries(enqData.enquiries || []);
       }
 
-      // 3. Fetch Saved Listings
       const savedRes = await fetch('/api/user/saved-listings');
       if (savedRes.ok) {
         const savedData = await savedRes.json();
@@ -137,57 +129,55 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center space-y-3">
-        <Loader2 className="w-8 h-8 animate-spin text-sky-600" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand-darkest" />
         <p className="text-sm font-medium text-slate-600">Loading your account...</p>
       </div>
     );
   }
 
-  const firstName = user?.name ? user.name.split(' ')[0] : 'Buyer';
+  const firstName = user?.name ? user.name.split(' ')[0] : 'Member';
 
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'NEW':
-        return <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-100 text-blue-800">New</span>;
+        return <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-800 border border-blue-200">New</span>;
       case 'CONTACTED':
-        return <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-100 text-purple-800">Contacted</span>;
+        return <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-purple-800 border border-purple-200">Contacted</span>;
       case 'VIEWING_REQUESTED':
       case 'VIEWING_SCHEDULED':
-        return <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800">Viewing Scheduled</span>;
-      case 'NEGOTIATION':
-        return <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-100 text-indigo-800">Negotiation</span>;
+        return <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200">Viewing Scheduled</span>;
       case 'CONVERTED':
-        return <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">Converted</span>;
+        return <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200">Leased</span>;
       case 'CLOSED':
-        return <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-800">Closed</span>;
+        return <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-800">Closed</span>;
       default:
-        return <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700">{status}</span>;
+        return <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700">{status}</span>;
     }
   };
 
   return (
-    <div className="bg-slate-50 min-h-screen py-8 sm:py-12">
+    <div className="bg-[#F8F9FA] min-h-screen py-8 sm:py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        {/* Header Profile Greeting */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+        {/* Header Profile Greeting Card */}
+        <div className="bg-white rounded-[2.5rem] p-6 sm:p-8 border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-500 to-brand-navy flex items-center justify-center text-white text-2xl font-black shadow-md flex-shrink-0">
+            <div className="w-16 h-16 rounded-2xl bg-brand-darkest text-white flex items-center justify-center text-2xl font-black shadow-md flex-shrink-0">
               {firstName[0]}
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-2xl sm:text-3xl font-black text-slate-900">
+                <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                   Welcome, {firstName}
                 </h1>
                 {user?.isEmailVerified ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    Verified Buyer
+                  <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    Verified Member
                   </span>
                 ) : (
                   <Link
                     href={`/verify-email?email=${encodeURIComponent(user?.email || '')}`}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200"
+                    className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100"
                   >
                     <AlertCircle className="w-3.5 h-3.5" />
                     Verify Email Now
@@ -202,14 +192,14 @@ export default function DashboardPage() {
 
           <div className="flex items-center gap-3">
             <Link
-              href="/properties"
-              className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-900 bg-sky-400 hover:bg-sky-300 transition-all shadow-sm"
+              href="/rentals"
+              className="px-5 py-2.5 rounded-full text-xs font-bold text-white bg-brand-darkest hover:bg-brand-navy transition-all shadow-sm"
             >
-              Browse Airbnb Units
+              Browse Rentals
             </Link>
             <button
               onClick={handleLogout}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-xs font-bold transition-all"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-slate-200 hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-xs font-bold transition-all"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Logout</span>
@@ -217,14 +207,14 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Dashboard Navigation Tabs */}
-        <div className="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto">
+        {/* Dashboard Navigation Pill Tabs */}
+        <div className="flex items-center gap-2 bg-white p-2 rounded-full border border-slate-200/80 w-fit overflow-x-auto shadow-sm">
           <button
             onClick={() => setActiveTab('enquiries')}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
+            className={`inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'enquiries'
-                ? 'bg-sky-600 text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                ? 'bg-brand-darkest text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
             <Inbox className="w-4 h-4" />
@@ -233,10 +223,10 @@ export default function DashboardPage() {
 
           <button
             onClick={() => setActiveTab('saved')}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
+            className={`inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'saved'
-                ? 'bg-sky-600 text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                ? 'bg-brand-darkest text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
             <Bookmark className="w-4 h-4" />
@@ -245,10 +235,10 @@ export default function DashboardPage() {
 
           <button
             onClick={() => setActiveTab('profile')}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
+            className={`inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'profile'
-                ? 'bg-sky-600 text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                ? 'bg-brand-darkest text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
             <User className="w-4 h-4" />
@@ -260,20 +250,20 @@ export default function DashboardPage() {
         {activeTab === 'enquiries' && (
           <div className="space-y-4">
             {enquiries.length === 0 ? (
-              <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 space-y-4">
-                <div className="w-14 h-14 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mx-auto">
+              <div className="bg-white rounded-[2.5rem] p-12 text-center border border-slate-200/80 space-y-4 shadow-sm">
+                <div className="w-14 h-14 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
                   <Inbox className="w-7 h-7" />
                 </div>
                 <h3 className="text-lg font-bold text-slate-900">No Enquiries Yet</h3>
                 <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                  Browse our verified Airbnb setups in Kilimani, Westlands, and across Kenya to enquire directly on takeover opportunities.
+                  Browse our verified rental apartments and houses or turnkey Airbnb setups to submit enquiries.
                 </p>
                 <div className="pt-2">
                   <Link
-                    href="/properties"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-md transition-all"
+                    href="/rentals"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brand-darkest hover:bg-brand-navy text-white font-bold text-xs shadow-md transition-all"
                   >
-                    <span>Browse Properties</span>
+                    <span>Browse Rentals</span>
                     <ChevronRight className="w-4 h-4" />
                   </Link>
                 </div>
@@ -281,7 +271,7 @@ export default function DashboardPage() {
             ) : (
               <div className="grid grid-cols-1 gap-4">
                 {enquiries.map((enq) => {
-                  const propertyTitle = enq.property?.title || 'General Airbnb Investment Enquiry';
+                  const propertyTitle = enq.property?.title || 'General Tenancy Enquiry';
                   const propertyLocation = enq.property ? `${enq.property.neighbourhood}, ${enq.property.town}` : 'Kenya';
                   const whatsappMsg = `Hello Rentals Kenya, I am following up on my enquiry #${enq.id.slice(-6)} regarding ${propertyTitle}.`;
                   const whatsappUrl = buildWhatsAppUrl('254100382352', whatsappMsg);
@@ -289,7 +279,7 @@ export default function DashboardPage() {
                   return (
                     <div
                       key={enq.id}
-                      className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm hover:border-sky-300 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
+                      className="bg-white rounded-[2rem] p-6 border border-slate-200/80 shadow-sm hover:border-slate-300 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
                     >
                       <div className="space-y-2">
                         <div className="flex items-center gap-3 flex-wrap">
@@ -304,7 +294,7 @@ export default function DashboardPage() {
                         <p className="text-xs text-slate-500">
                           Location: {propertyLocation} &bull; Purpose: {enq.investmentPurpose}
                         </p>
-                        <p className="text-xs text-slate-600 line-clamp-2 italic bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                        <p className="text-xs text-slate-600 line-clamp-2 italic bg-slate-50 p-3 rounded-xl border border-slate-100">
                           &ldquo;{enq.message}&rdquo;
                         </p>
                       </div>
@@ -312,7 +302,7 @@ export default function DashboardPage() {
                       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-shrink-0">
                         <button
                           onClick={() => setSelectedEnquiry(enq)}
-                          className="px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 hover:bg-slate-50 text-slate-700 transition-all cursor-pointer"
+                          className="px-5 py-2.5 rounded-full text-xs font-bold border border-slate-200 hover:bg-slate-50 text-slate-700 transition-all cursor-pointer"
                         >
                           View Enquiry
                         </button>
@@ -320,10 +310,10 @@ export default function DashboardPage() {
                           href={whatsappUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-all"
+                          className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-sm transition-all"
                         >
                           <MessageCircle className="w-3.5 h-3.5" />
-                          <span>Contact Rentals Kenya</span>
+                          <span>Contact Desk</span>
                         </a>
                       </div>
                     </div>
@@ -338,20 +328,20 @@ export default function DashboardPage() {
         {activeTab === 'saved' && (
           <div>
             {savedListings.length === 0 ? (
-              <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 space-y-4">
-                <div className="w-14 h-14 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mx-auto">
+              <div className="bg-white rounded-[2.5rem] p-12 text-center border border-slate-200/80 space-y-4 shadow-sm">
+                <div className="w-14 h-14 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
                   <Bookmark className="w-7 h-7" />
                 </div>
                 <h3 className="text-lg font-bold text-slate-900">No Saved Listings</h3>
                 <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                  Bookmark ready-to-run Airbnb units while browsing to review and compare setups here.
+                  Bookmark properties while browsing to review and compare units here.
                 </p>
                 <div className="pt-2">
                   <Link
-                    href="/properties"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-md transition-all"
+                    href="/rentals"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brand-darkest hover:bg-brand-navy text-white font-bold text-xs shadow-md transition-all"
                   >
-                    <span>Browse Properties</span>
+                    <span>Browse Rentals</span>
                     <ChevronRight className="w-4 h-4" />
                   </Link>
                 </div>
@@ -361,17 +351,17 @@ export default function DashboardPage() {
                 {savedListings.map(({ property }) => (
                   <div
                     key={property.id}
-                    className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-all group"
+                    className="bg-white rounded-[2rem] border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-md transition-all group p-3"
                   >
-                    <div className="h-44 bg-slate-200 relative">
+                    <div className="h-44 rounded-2xl overflow-hidden bg-slate-200 relative">
                       {property.featuredImage && (
                         <img
                           src={property.featuredImage}
                           alt={property.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                       )}
-                      <div className="absolute top-3 left-3 bg-brand-navy/90 text-white px-2.5 py-1 rounded-md text-[10px] font-bold">
+                      <div className="absolute top-3 left-3 bg-brand-darkest/90 text-white px-3 py-1 rounded-full text-[10px] font-bold">
                         {property.neighbourhood}
                       </div>
                     </div>
@@ -384,18 +374,12 @@ export default function DashboardPage() {
                           <p className="text-[10px] text-slate-400 uppercase font-bold">Asking Price</p>
                           <p className="text-base font-black text-slate-900">{formatKES(property.price)}</p>
                         </div>
-                        {property.estRoiPercentage && (
-                          <div className="text-right">
-                            <p className="text-[10px] text-slate-400 uppercase font-bold">Projected Net ROI</p>
-                            <p className="text-sm font-black text-emerald-600">{property.estRoiPercentage}%</p>
-                          </div>
-                        )}
                       </div>
                       <Link
                         href={`/properties/${property.slug}`}
-                        className="block text-center w-full py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold transition-all"
+                        className="block text-center w-full py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-all"
                       >
-                        View Full Setup &rarr;
+                        View Property &rarr;
                       </Link>
                     </div>
                   </div>
@@ -407,17 +391,17 @@ export default function DashboardPage() {
 
         {/* Tab 3: Account Details / Profile */}
         {activeTab === 'profile' && (
-          <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-sm max-w-2xl">
+          <div className="bg-white rounded-[2.5rem] p-6 sm:p-10 border border-slate-200/80 shadow-sm max-w-2xl">
             <div className="border-b border-slate-100 pb-4 mb-6">
               <h2 className="text-xl font-bold text-slate-900">Account Details</h2>
               <p className="text-xs text-slate-500 mt-1">
-                Manage your contact details. Changes to your registered email address will require re-verification.
+                Manage your contact details. Changes to your email address will require re-verification.
               </p>
             </div>
 
             {profileMessage && (
               <div
-                className={`mb-6 p-4 rounded-xl text-xs flex items-center gap-3 ${
+                className={`mb-6 p-4 rounded-2xl text-xs flex items-center gap-3 ${
                   profileMessage.type === 'success'
                     ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
                     : 'bg-rose-50 border border-rose-200 text-rose-800'
@@ -432,8 +416,7 @@ export default function DashboardPage() {
               </div>
             )}
 
-            <form onSubmit={handleProfileSubmit} className="space-y-5">
-              {/* Full Name */}
+            <form onSubmit={handleProfileSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                   Full Name
@@ -442,19 +425,18 @@ export default function DashboardPage() {
                   type="text"
                   value={profileForm.name}
                   onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  className="w-full px-4 py-3 rounded-full border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-brand-navy"
                   required
                 />
               </div>
 
-              {/* Email with Verified Badge */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
                     Email Address
                   </label>
                   {user?.isEmailVerified && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       Verified
                     </span>
@@ -464,15 +446,11 @@ export default function DashboardPage() {
                   type="email"
                   value={profileForm.email}
                   onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  className="w-full px-4 py-3 rounded-full border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-brand-navy"
                   required
                 />
-                <p className="mt-1 text-[11px] text-slate-500">
-                  If you change your email address, a new 6-digit verification code will be sent to confirm ownership.
-                </p>
               </div>
 
-              {/* Phone */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                   Phone Number
@@ -481,12 +459,11 @@ export default function DashboardPage() {
                   type="text"
                   value={profileForm.phone}
                   onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  className="w-full px-4 py-3 rounded-full border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-brand-navy"
                   required
                 />
               </div>
 
-              {/* Country & Preferred Contact */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
@@ -496,18 +473,18 @@ export default function DashboardPage() {
                     type="text"
                     value={profileForm.country}
                     onChange={(e) => setProfileForm({ ...profileForm, country: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    className="w-full px-4 py-3 rounded-full border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-brand-navy"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    Preferred Contact Method
+                    Preferred Contact
                   </label>
                   <select
                     value={profileForm.preferredContact}
                     onChange={(e) => setProfileForm({ ...profileForm, preferredContact: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 bg-white"
+                    className="w-full px-4 py-3 rounded-full border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-brand-navy appearance-none"
                   >
                     <option value="WHATSAPP">WhatsApp</option>
                     <option value="PHONE">Phone Call</option>
@@ -520,12 +497,12 @@ export default function DashboardPage() {
                 <button
                   type="submit"
                   disabled={savingProfile}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-md transition-all disabled:opacity-60 cursor-pointer"
+                  className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-brand-darkest hover:bg-brand-navy text-white font-bold text-xs shadow-md transition-all disabled:opacity-60 cursor-pointer"
                 >
                   {savingProfile ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Saving Changes...</span>
+                      <span>Saving...</span>
                     </>
                   ) : (
                     <>
@@ -543,7 +520,7 @@ export default function DashboardPage() {
       {/* Detail Modal for Selected Enquiry */}
       {selectedEnquiry && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl relative">
+          <div className="bg-white rounded-[2rem] max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl relative">
             <button
               onClick={() => setSelectedEnquiry(null)}
               className="absolute top-5 right-5 p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100"
@@ -569,18 +546,6 @@ export default function DashboardPage() {
                 <span className="text-slate-500 font-medium">Preferred Contact:</span>
                 <span className="font-bold text-slate-800">{selectedEnquiry.preferredContact}</span>
               </div>
-              {selectedEnquiry.preferredViewingDate && (
-                <div className="flex justify-between border-b border-slate-200/60 pb-2">
-                  <span className="text-slate-500 font-medium">Requested Viewing Date:</span>
-                  <span className="font-bold text-slate-800">{selectedEnquiry.preferredViewingDate}</span>
-                </div>
-              )}
-              {selectedEnquiry.budget && (
-                <div className="flex justify-between border-b border-slate-200/60 pb-2">
-                  <span className="text-slate-500 font-medium">Investment Budget:</span>
-                  <span className="font-bold text-slate-800">{selectedEnquiry.budget}</span>
-                </div>
-              )}
               <div>
                 <span className="text-slate-500 font-medium block mb-1">Your Message:</span>
                 <p className="text-slate-700 bg-white p-3 rounded-xl border border-slate-200/80 italic">
@@ -592,18 +557,18 @@ export default function DashboardPage() {
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 onClick={() => setSelectedEnquiry(null)}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100"
+                className="px-5 py-2.5 rounded-full text-xs font-bold text-slate-600 hover:bg-slate-100"
               >
                 Close
               </button>
               <a
                 href={buildWhatsAppUrl(
                   '254100382352',
-                  `Hello Rentals Kenya, following up on enquiry #${selectedEnquiry.id.slice(-6)} regarding ${selectedEnquiry.property?.title || 'an Airbnb setup'}.`
+                  `Hello Rentals Kenya, following up on enquiry #${selectedEnquiry.id.slice(-6)} regarding ${selectedEnquiry.property?.title || 'a property'}.`
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-sm"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
                 <span>Chat on WhatsApp</span>
