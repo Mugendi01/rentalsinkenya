@@ -22,6 +22,7 @@ import {
   EyeOff,
   ArrowRight,
 } from 'lucide-react';
+import BrandLogo from '@/components/ui/BrandLogo';
 
 type RegisterFormData = z.infer<typeof registerSchema>;
 
@@ -50,7 +51,6 @@ function RegisterContent() {
 
   const passwordVal = watch('password') || '';
 
-  // Password strength logic
   const strength = useMemo(() => {
     if (!passwordVal) return { label: '', percent: 0, color: 'bg-slate-200' };
     const hasMinLength = passwordVal.length >= 8;
@@ -92,13 +92,11 @@ function RegisterContent() {
       }
 
       if (json.requiresVerification === false) {
-        // User is auto-verified, navigate directly
         router.push(redirectUrl || '/dashboard');
         router.refresh();
         return;
       }
 
-      // Navigate to verification screen with email prefilled
       const query = new URLSearchParams({
         email: data.email,
         ...(redirectUrl ? { redirect: redirectUrl } : {}),
@@ -113,21 +111,21 @@ function RegisterContent() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center space-y-2">
-        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-sky-100 text-sky-700 shadow-sm mx-auto">
-          <ShieldCheck className="w-8 h-8" />
+    <div className="min-h-screen bg-[#F8F9FA] flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center space-y-3">
+        <div className="flex justify-center mb-2">
+          <BrandLogo variant="dark" size="md" />
         </div>
-        <h1 className="text-3xl font-black text-slate-900 tracking-tight">Create Buyer Account</h1>
-        <p className="text-sm text-slate-600 max-w-sm mx-auto">
-          Create and verify your account to submit enquiries, request viewings, and access full Airbnb setup inventories.
+        <h1 className="text-3xl font-black text-slate-900 tracking-tight">Create Member Account</h1>
+        <p className="text-xs sm:text-sm text-slate-500 max-w-sm mx-auto">
+          Create and verify your account to submit enquiries, request viewings, and access full property inventories.
         </p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-lg px-4">
-        <div className="bg-white py-8 px-6 shadow-xl shadow-slate-200/60 rounded-3xl border border-slate-200/80 sm:px-10">
+        <div className="bg-white py-8 px-6 shadow-sm rounded-[2.5rem] border border-slate-200/80 sm:px-10">
           {serverError && (
-            <div className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-3">
+            <div className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-3">
               <AlertCircle className="w-5 h-5 flex-shrink-0" />
               <span>{serverError}</span>
             </div>
@@ -140,12 +138,12 @@ function RegisterContent() {
                 Full Name <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+                <User className="w-4 h-4 text-slate-400 absolute left-4 top-3.5 pointer-events-none" />
                 <input
                   type="text"
                   placeholder="e.g. Brian Kimani"
                   {...register('fullName')}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all"
+                  className="w-full pl-11 pr-4 py-3 rounded-full border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-brand-navy focus:bg-white transition-all font-medium"
                 />
               </div>
               {errors.fullName && <p className="mt-1 text-xs text-rose-500">{errors.fullName.message}</p>}
@@ -157,12 +155,12 @@ function RegisterContent() {
                 Email Address <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+                <Mail className="w-4 h-4 text-slate-400 absolute left-4 top-3.5 pointer-events-none" />
                 <input
                   type="email"
                   placeholder="brian@example.com"
                   {...register('email')}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all"
+                  className="w-full pl-11 pr-4 py-3 rounded-full border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-brand-navy focus:bg-white transition-all font-medium"
                 />
               </div>
               {errors.email && <p className="mt-1 text-xs text-rose-500">{errors.email.message}</p>}
@@ -174,31 +172,30 @@ function RegisterContent() {
                 Phone Number <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+                <Phone className="w-4 h-4 text-slate-400 absolute left-4 top-3.5 pointer-events-none" />
                 <input
                   type="text"
                   placeholder="+254 100 382 352 or 0100382352"
                   {...register('phone')}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all"
+                  className="w-full pl-11 pr-4 py-3 rounded-full border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-brand-navy focus:bg-white transition-all font-medium"
                 />
               </div>
-              <p className="mt-1 text-[11px] text-slate-500">Kenyan and international numbers welcome.</p>
               {errors.phone && <p className="mt-1 text-xs text-rose-500">{errors.phone.message}</p>}
             </div>
 
             {/* Country & Preferred Contact */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                   Country
                 </label>
                 <div className="relative">
-                  <Globe className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+                  <Globe className="w-4 h-4 text-slate-400 absolute left-4 top-3.5 pointer-events-none" />
                   <input
                     type="text"
                     placeholder="Kenya"
                     {...register('country')}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all"
+                    className="w-full pl-11 pr-4 py-3 rounded-full border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-brand-navy focus:bg-white transition-all font-medium"
                   />
                 </div>
               </div>
@@ -208,10 +205,10 @@ function RegisterContent() {
                   Preferred Contact
                 </label>
                 <div className="relative">
-                  <MessageCircle className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+                  <MessageCircle className="w-4 h-4 text-slate-400 absolute left-4 top-3.5 pointer-events-none" />
                   <select
                     {...register('preferredContact')}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent bg-white transition-all"
+                    className="w-full pl-11 pr-4 py-3 rounded-full border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-brand-navy focus:bg-white transition-all font-medium appearance-none"
                   >
                     <option value="WHATSAPP">WhatsApp</option>
                     <option value="PHONE">Phone Call</option>
@@ -227,23 +224,22 @@ function RegisterContent() {
                 Password <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+                <Lock className="w-4 h-4 text-slate-400 absolute left-4 top-3.5 pointer-events-none" />
                 <input
                   type={showPassword ? 'text' : 'password'}
-                  placeholder="Min 8 chars (upper, lower, number, symbol)"
+                  placeholder="Min 8 chars"
                   {...register('password')}
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all"
+                  className="w-full pl-11 pr-11 py-3 rounded-full border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-brand-navy focus:bg-white transition-all font-medium"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600"
+                  className="absolute right-4 top-3.5 text-slate-400 hover:text-slate-600"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
 
-              {/* Password Strength Indicator */}
               {passwordVal && (
                 <div className="mt-2 space-y-1">
                   <div className="flex items-center justify-between text-[11px]">
@@ -267,17 +263,17 @@ function RegisterContent() {
                 Confirm Password <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+                <Lock className="w-4 h-4 text-slate-400 absolute left-4 top-3.5 pointer-events-none" />
                 <input
                   type={showConfirmPassword ? 'text' : 'password'}
                   placeholder="Re-enter your password"
                   {...register('confirmPassword')}
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all"
+                  className="w-full pl-11 pr-11 py-3 rounded-full border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-brand-navy focus:bg-white transition-all font-medium"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600"
+                  className="absolute right-4 top-3.5 text-slate-400 hover:text-slate-600"
                 >
                   {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -291,7 +287,7 @@ function RegisterContent() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-white bg-sky-600 hover:bg-sky-500 font-bold text-sm shadow-md shadow-sky-600/20 active:scale-[0.99] disabled:opacity-60 transition-all cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-full text-white bg-brand-darkest hover:bg-brand-navy font-bold text-xs sm:text-sm shadow-md transition-all active:scale-[0.99] disabled:opacity-60 cursor-pointer hover:scale-105"
               >
                 {isSubmitting ? (
                   <>
@@ -308,11 +304,11 @@ function RegisterContent() {
             </div>
           </form>
 
-          <div className="mt-6 text-center text-xs text-slate-600">
+          <div className="mt-6 text-center text-xs text-slate-500">
             Already have an account?{' '}
             <Link
               href={`/login${redirectUrl ? `?redirect=${encodeURIComponent(redirectUrl)}` : ''}`}
-              className="font-bold text-sky-600 hover:text-sky-700"
+              className="font-bold text-emerald-700 hover:text-emerald-800"
             >
               Sign In
             </Link>
@@ -328,7 +324,7 @@ export default function RegisterPage() {
     <Suspense
       fallback={
         <div className="min-h-screen flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-sky-600" />
+          <Loader2 className="w-8 h-8 animate-spin text-emerald-600" />
         </div>
       }
     >

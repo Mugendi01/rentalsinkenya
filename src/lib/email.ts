@@ -129,7 +129,7 @@ export async function sendAccountVerifiedEmail(email: string, name: string) {
         <li>Track your enquiry responses and takeover progress in your personal dashboard</li>
       </ul>
       <p style="margin-top: 24px;">
-        <a href="${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/properties" style="display: inline-block; background-color: #0284c7; color: #ffffff; padding: 10px 20px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 14px;">Browse Available Airbnb Setups</a>
+        <a href="${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/airbnbs" style="display: inline-block; background-color: #0284c7; color: #ffffff; padding: 10px 20px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 14px;">Browse Available Airbnb Setups</a>
       </p>
       <div style="margin-top: 30px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 12px; color: #94a3b8; text-align: center;">
         &copy; ${new Date().getFullYear()} Rentals Kenya.
@@ -237,4 +237,52 @@ export async function sendAdminEnquiryNotification({
   `;
 
   return sendEmail({ to: adminEmail, subject, html });
+}
+
+export async function sendContactMessageNotification({
+  to,
+  name,
+  email,
+  phone,
+  preferredContact,
+  message,
+}: {
+  to: string;
+  name: string;
+  email: string;
+  phone: string;
+  preferredContact: string;
+  message: string;
+}) {
+  const escapeHtml = (value: string) =>
+    value.replace(/[&<>"']/g, (character) => {
+      const entities: Record<string, string> = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      };
+      return entities[character] ?? character;
+    });
+
+  const safeName = escapeHtml(name);
+  const safeEmail = escapeHtml(email);
+  const safePhone = escapeHtml(phone);
+  const safeContact = escapeHtml(preferredContact);
+  const safeMessage = escapeHtml(message).replace(/\r?\n/g, '<br />');
+  const subject = `New Rentals Kenya contact message from ${name}`;
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; background: #ffffff;">
+      <h2 style="color: #0f172a;">New contact message</h2>
+      <p><strong>Name:</strong> ${safeName}</p>
+      <p><strong>Email:</strong> <a href="mailto:${safeEmail}">${safeEmail}</a></p>
+      <p><strong>Phone:</strong> ${safePhone}</p>
+      <p><strong>Preferred contact:</strong> ${safeContact}</p>
+      <p style="white-space: normal;"><strong>Message:</strong><br />${safeMessage}</p>
+    </div>
+  `;
+  const text = `New contact message\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nPreferred contact: ${preferredContact}\n\n${message}`;
+
+  return sendEmail({ to, subject, html, text });
 }

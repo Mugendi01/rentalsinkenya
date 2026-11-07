@@ -14,18 +14,18 @@ export default async function CalculatorPage() {
   const settings = await getSiteSettings();
 
   return (
-    <div className="bg-slate-50 min-h-screen py-10 sm:py-16">
+    <div className="bg-[#F8F9FA] min-h-screen py-10 sm:py-16">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Header */}
         <div className="text-center space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">
-            <Calculator className="w-3.5 h-3.5 text-sky-600" />
-            <span>Kenyan Real Estate Financial Modeling</span>
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-slate-200 text-slate-800 text-xs font-bold shadow-sm">
+            <Calculator className="w-3.5 h-3.5 text-emerald-600" />
+            <span>Financial Modeling</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight px-2">
-            Kenya Airbnb & Rental Investment Calculator
+          <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight px-2">
+            Airbnb & Rental Yield Calculator
           </h1>
-          <p className="text-slate-600 text-xs sm:text-sm md:text-base max-w-2xl mx-auto px-2">
+          <p className="text-slate-600 text-xs sm:text-sm md:text-base max-w-2xl mx-auto px-2 leading-relaxed">
             Simulate your gross yield, monthly operating expenses, management fees, and net return on investment (ROI) across various Kenyan property price tiers.
           </p>
         </div>
@@ -39,15 +39,15 @@ export default async function CalculatorPage() {
         />
 
         {/* Educational Explanations */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
-          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <HelpCircle className="w-5 h-5 text-sky-600" />
+        <div className="bg-white rounded-[2.5rem] p-7 sm:p-10 border border-slate-200/80 shadow-sm space-y-6">
+          <h2 className="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2">
+            <HelpCircle className="w-5 h-5 text-emerald-600" />
             <span>How Airbnb Investment Returns are Modeled in Kenya</span>
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-slate-600 leading-relaxed">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs sm:text-sm text-slate-600 leading-relaxed">
             <div className="space-y-2">
-              <h3 className="font-bold text-slate-900 text-sm">
+              <h3 className="font-bold text-slate-900 text-base">
                 1. Nightly Rate Benchmarks
               </h3>
               <p>
@@ -56,7 +56,7 @@ export default async function CalculatorPage() {
             </div>
 
             <div className="space-y-2">
-              <h3 className="font-bold text-slate-900 text-sm">
+              <h3 className="font-bold text-slate-900 text-base">
                 2. Realistic Occupancy
               </h3>
               <p>
@@ -65,7 +65,7 @@ export default async function CalculatorPage() {
             </div>
 
             <div className="space-y-2">
-              <h3 className="font-bold text-slate-900 text-sm">
+              <h3 className="font-bold text-slate-900 text-base">
                 3. Operating Deductions
               </h3>
               <p>

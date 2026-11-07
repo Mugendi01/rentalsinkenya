@@ -24,10 +24,17 @@ const config: Config = {
           emerald: "#10B981",
           gold: "#D97706",
           dark: "#0F172A",
+        },
+        canvas: {
+          light: "#F8F9FA",
+          card: "#FFFFFF",
+          muted: "#F1F3F5",
         }
       },
       fontFamily: {
         sans: [
+          "'Plus Jakarta Sans'",
+          "var(--font-jakarta)",
           "Inter",
           "-apple-system",
           "BlinkMacSystemFont",
@@ -36,6 +43,19 @@ const config: Config = {
           "sans-serif",
         ],
       },
+      borderRadius: {
+        "2xl": "1.25rem",
+        "3xl": "1.75rem",
+        "4xl": "2.25rem",
+        "5xl": "3rem",
+      },
+      boxShadow: {
+        'soft-sm': '0 2px 8px -2px rgba(11, 25, 44, 0.05)',
+        'soft-md': '0 8px 24px -4px rgba(11, 25, 44, 0.08)',
+        'soft-lg': '0 16px 36px -6px rgba(11, 25, 44, 0.1)',
+        'soft-xl': '0 24px 50px -10px rgba(11, 25, 44, 0.12)',
+        'float': '0 20px 40px -15px rgba(0, 0, 0, 0.15)',
+      }
     },
   },
   plugins: [],

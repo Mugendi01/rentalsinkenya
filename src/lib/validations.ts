@@ -88,6 +88,14 @@ export const enquirySchema = z.object({
   message: z.string().min(5, 'Please provide a short message or question').max(5000),
 });
 
+export const contactMessageSchema = z.object({
+  fullName: z.string().trim().min(2, 'Please enter your name').max(100),
+  email: z.string().trim().email('Please enter a valid email address').max(254).toLowerCase(),
+  phone: z.string().trim().min(9, 'Please enter a valid phone number').max(32),
+  preferredContact: z.enum(['WHATSAPP', 'PHONE', 'EMAIL']),
+  message: z.string().trim().min(5, 'Please enter a message').max(3000),
+});
+
 export const viewingRequestSchema = z.object({
   propertyId: z.string().min(1, 'Property ID is required'),
   fullName: z.string().min(2, 'Please enter your full name').max(100),
