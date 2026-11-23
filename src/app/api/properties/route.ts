@@ -3,6 +3,7 @@ import { errorResponse } from '@/lib/http';
 import prisma from '@/lib/prisma';
 import { getCurrentAdmin } from '@/lib/auth';
 import { propertyFormSchema } from '@/lib/validations';
+import { revalidateListingPaths } from '@/lib/revalidate';
 
 export async function GET(request: Request) {
   try {
@@ -105,6 +106,7 @@ export async function POST(request: Request) {
       },
     }).catch(() => {});
 
+    revalidateListingPaths(property.slug);
     return NextResponse.json({ success: true, property }, { status: 201 });
   } catch (error: any) {
     return errorResponse(error, 'Failed to create property', 400);

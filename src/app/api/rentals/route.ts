@@ -3,6 +3,7 @@ import { errorResponse } from '@/lib/http';
 import prisma from '@/lib/prisma';
 import { getCurrentAdmin } from '@/lib/auth';
 import { rentalFormSchema } from '@/lib/validations';
+import { revalidateListingPaths } from '@/lib/revalidate';
 
 export async function GET(request: Request) {
   try {
@@ -155,6 +156,7 @@ export async function POST(request: Request) {
       },
     }).catch(() => {});
 
+    revalidateListingPaths(property.slug);
     return NextResponse.json({ success: true, rental: property });
   } catch (error: any) {
     return errorResponse(error, 'Failed to create rental listing', 400);

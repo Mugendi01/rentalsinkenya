@@ -22,9 +22,9 @@ interface PropertiesPageProps {
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Homes for Rent in Kenya',
+  title: 'Houses & Apartments for Rent in Kenya | Rentals.ke',
   description:
-    'Search available rental apartments and houses across Kenya by location, property type, bedrooms and monthly rent.',
+    'Browse verified rental apartments, bedsitters, 1, 2, and 3-bedroom houses for rent across Nairobi and Kenya. Filter by neighbourhood, budget, and bedrooms.',
   alternates: { canonical: '/rentals' },
 };
 
@@ -59,10 +59,20 @@ export default async function PropertiesPage({ searchParams }: PropertiesPagePro
   }
   if (minPrice !== undefined || maxPrice !== undefined) {
     conditions.push({
-      price: {
-        ...(minPrice !== undefined ? { gte: minPrice } : {}),
-        ...(maxPrice !== undefined ? { lte: maxPrice } : {}),
-      },
+      OR: [
+        {
+          price: {
+            ...(minPrice !== undefined ? { gte: minPrice } : {}),
+            ...(maxPrice !== undefined ? { lte: maxPrice } : {}),
+          },
+        },
+        {
+          monthlyRent: {
+            ...(minPrice !== undefined ? { gte: minPrice } : {}),
+            ...(maxPrice !== undefined ? { lte: maxPrice } : {}),
+          },
+        },
+      ],
     });
   }
   if (isFurnished === 'true') {
@@ -114,7 +124,7 @@ export default async function PropertiesPage({ searchParams }: PropertiesPagePro
         <header className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-brand-darkest sm:text-4xl">
-              Rentals across Kenya
+              Houses & Apartments for Rent in Kenya
             </h1>
             <p className="mt-1 max-w-2xl text-sm text-slate-700 sm:text-base">
               Search available apartments and houses by location, monthly rent and the space you need.

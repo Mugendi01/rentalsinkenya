@@ -155,10 +155,17 @@ export default function RentalForm({ initialData, isEdit = false }: RentalFormPr
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Upload failed');
 
-      setFormData((prev) => ({
-        ...prev,
-        images: [...prev.images, json.url],
-      }));
+      setFormData((prev) => {
+        const isDefaultPlaceholder =
+          prev.images.length === 1 &&
+          prev.images[0].includes('unsplash.com');
+        const nextImages = isDefaultPlaceholder ? [json.url] : [...prev.images, json.url];
+        return {
+          ...prev,
+          images: nextImages,
+          featuredImage: nextImages[0],
+        };
+      });
     } catch (err: any) {
       setError(err.message || 'Image upload error');
     } finally {

@@ -9,9 +9,12 @@ import { Compass, ArrowRight, MapPin } from 'lucide-react';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Strategic Kenyan Property Investment Locations | Rentals Kenya',
+  title: 'Top Rental & Property Locations in Kenya | Nairobi Neighbourhoods',
   description:
-    'Explore high-performing real estate and Airbnb investment locations across Kenya: Kilimani, Westlands, Kileleshwa, Diani Beach, Ruaka, and Naivasha.',
+    'Explore high-demand rental and Airbnb investment locations across Kenya: Kilimani, Westlands, Kileleshwa, Ruaka, Diani Beach, and Naivasha.',
+  alternates: {
+    canonical: '/locations',
+  },
 };
 
 export default async function LocationsPage() {

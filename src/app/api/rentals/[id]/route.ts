@@ -3,6 +3,7 @@ import { errorResponse } from '@/lib/http';
 import prisma from '@/lib/prisma';
 import { getCurrentAdmin } from '@/lib/auth';
 import { rentalFormSchema } from '@/lib/validations';
+import { revalidateListingPaths } from '@/lib/revalidate';
 
 interface RouteProps {
   params: { id: string };
@@ -135,6 +136,7 @@ export async function PUT(request: Request, { params }: RouteProps) {
       },
     }).catch(() => {});
 
+    revalidateListingPaths(updated.slug);
     return NextResponse.json({ success: true, rental: updated });
   } catch (error: any) {
     return errorResponse(error, 'Failed to update rental listing', 400);
@@ -170,6 +172,7 @@ export async function PATCH(request: Request, { params }: RouteProps) {
       },
     }).catch(() => {});
 
+    revalidateListingPaths(updated.slug);
     return NextResponse.json({ success: true, rental: updated });
   } catch (error: any) {
     return errorResponse(error, 'Request failed', 500);
@@ -189,6 +192,7 @@ export async function DELETE(request: Request, { params }: RouteProps) {
     }
 
     await prisma.property.delete({ where: { id: params.id } });
+    revalidateListingPaths(rental.slug);
 
     await prisma.auditLog.create({
       data: {

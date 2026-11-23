@@ -15,9 +15,12 @@ const officialPhoneNumber = '+254100382352';
 const officialWhatsAppNumber = '254100382352';
 
 export const metadata: Metadata = {
-  title: 'Contact Us | Rentals Kenya',
+  title: 'Contact Our Leasing & Property Specialists | Rentals Kenya',
   description:
-    'Get in touch with Rentals Kenya for rental apartments and houses, or Airbnb business takeovers. Call or WhatsApp +254100382352, office at The Oval Westlands Nairobi.',
+    'Get in touch with Rentals Kenya for rental apartment inquiries, house viewings, and Airbnb business takeover consultations in Nairobi and across Kenya.',
+  alternates: {
+    canonical: '/contact',
+  },
 };
 
 export default async function ContactPage() {

@@ -16,9 +16,12 @@ type PropertyWithImages = Prisma.PropertyGetPayload<{
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Homes for Rent Across Kenya',
+  title: 'Rentals in Kenya | Apartments & Houses for Rent Across Kenya',
   description:
-    'Find available apartments and houses for rent across Kenya. Search by location, property type, monthly budget and bedrooms.',
+    'Find available apartments and houses for rent across Kenya. Explore verified residential rentals in Nairobi, Kilimani, Westlands, and turnkey Airbnb businesses for takeover.',
+  alternates: {
+    canonical: '/',
+  },
 };
 
 export default async function HomePage() {
@@ -46,7 +49,10 @@ export default async function HomePage() {
         where: {
           status: 'AVAILABLE',
           isAirbnbReady: true,
-          NOT: { operationalAssets: 'RENTAL' },
+          OR: [
+            { operationalAssets: null },
+            { operationalAssets: { not: 'RENTAL' } },
+          ],
         },
         orderBy: [{ isFeatured: 'desc' }, { createdAt: 'desc' }],
         include: {
@@ -77,7 +83,7 @@ export default async function HomePage() {
               A better way to find a place in Kenya
             </p>
             <h1 className="mt-2 max-w-xl text-[2.6rem] font-bold leading-[1.05] tracking-[-0.03em] text-brand-darkest sm:text-5xl lg:text-[3.75rem]">
-              Find your next home.
+              Find your next home in Kenya.
             </h1>
             <p className="mt-3 max-w-md text-base leading-relaxed text-slate-700 sm:text-lg">
               Explore available rentals across Kenya.

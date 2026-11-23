@@ -28,6 +28,9 @@ interface PropertyFormProps {
 }
 
 interface PropertyFormState {
+  listingCategory: 'RENTAL' | 'AIRBNB';
+  operationalAssets?: string | null;
+  monthlyRent?: number;
   title: string;
   slug: string;
   description: string;
@@ -70,7 +73,11 @@ export default function PropertyForm({ initialData, isEdit = false }: PropertyFo
   const [availableAmenities, setAvailableAmenities] = useState<any[]>([]);
 
   // Form State
+  const isInitialRental = initialData?.operationalAssets === 'RENTAL' || initialData?.isAirbnbReady === false;
   const [formData, setFormData] = useState<PropertyFormState>({
+    listingCategory: isInitialRental ? 'RENTAL' : 'AIRBNB',
+    operationalAssets: initialData?.operationalAssets || (isInitialRental ? 'RENTAL' : 'AIRBNB'),
+    monthlyRent: initialData?.monthlyRent || (initialData?.price && initialData.price < 500000 ? initialData.price : 65000),
     title: initialData?.title || '',
     slug: initialData?.slug || '',
     description: initialData?.description || '',
@@ -194,10 +201,17 @@ export default function PropertyForm({ initialData, isEdit = false }: PropertyFo
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Upload failed');
 
-      setFormData((prev) => ({
-        ...prev,
-        images: [...prev.images, json.url],
-      }));
+      setFormData((prev) => {
+        const isDefaultPlaceholder =
+          prev.images.length === 1 &&
+          prev.images[0].includes('unsplash.com');
+        const nextImages = isDefaultPlaceholder ? [json.url] : [...prev.images, json.url];
+        return {
+          ...prev,
+          images: nextImages,
+          featuredImage: nextImages[0],
+        };
+      });
     } catch (err: any) {
       setError(err.message || 'Image upload error');
     } finally {
@@ -230,8 +244,12 @@ export default function PropertyForm({ initialData, isEdit = false }: PropertyFo
     setLoading(true);
     setError(null);
 
+    const isRental = formData.listingCategory === 'RENTAL';
     const payload = {
       ...formData,
+      operationalAssets: isRental ? 'RENTAL' : (formData.operationalAssets || 'AIRBNB'),
+      isAirbnbReady: !isRental,
+      monthlyRent: isRental ? parseFloat(formData.price.toString()) : (formData.monthlyRent ? parseFloat(formData.monthlyRent.toString()) : null),
       status: targetStatus || formData.status,
       featuredImage: formData.images[0] || null,
       sizeSqft: formData.sizeSqft ? parseInt(formData.sizeSqft.toString()) : null,
@@ -330,6 +348,68 @@ export default function PropertyForm({ initialData, isEdit = false }: PropertyFo
           </div>
 
           <div className="space-y-4">
+            {/* Listing Category / Purpose */}
+            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                Listing Category *
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      listingCategory: 'RENTAL',
+                      isAirbnbReady: false,
+                      operationalAssets: 'RENTAL',
+                    }))
+                  }
+                  className={`p-3.5 rounded-xl border text-left transition-all flex items-start gap-3 ${
+                    formData.listingCategory === 'RENTAL'
+                      ? 'bg-emerald-50/80 border-emerald-500 text-emerald-950 ring-2 ring-emerald-400/30'
+                      : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
+                  }`}
+                >
+                  <div className={`p-2 rounded-lg ${formData.listingCategory === 'RENTAL' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                    <Building2 className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold">Residential Rental</div>
+                    <div className="text-[11px] text-slate-500 mt-0.5">
+                      Houses, apartments, and bedsitters for monthly rent. Displayed on Homepage rental feed and /rentals.
+                    </div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      listingCategory: 'AIRBNB',
+                      isAirbnbReady: true,
+                      operationalAssets: 'AIRBNB',
+                    }))
+                  }
+                  className={`p-3.5 rounded-xl border text-left transition-all flex items-start gap-3 ${
+                    formData.listingCategory === 'AIRBNB'
+                      ? 'bg-sky-50/80 border-sky-500 text-sky-950 ring-2 ring-sky-400/30'
+                      : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
+                  }`}
+                >
+                  <div className={`p-2 rounded-lg ${formData.listingCategory === 'AIRBNB' ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                    <Sparkles className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold">Airbnb Takeover / Business</div>
+                    <div className="text-[11px] text-slate-500 mt-0.5">
+                      Turnkey short-stay investment with furnishings and booking assets. Displayed on /airbnbs.
+                    </div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
             {/* Title */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">

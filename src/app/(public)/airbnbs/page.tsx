@@ -20,9 +20,12 @@ interface AirbnbsPageProps {
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Airbnb Setups & Business Takeovers',
+  title: 'Airbnb Businesses for Sale & Turnkey Setups in Kenya | Rentals.ke',
   description:
-    'Browse Airbnb-ready property setups and existing businesses available for takeover across Kenya.',
+    'Explore verified turnkey Airbnb businesses for sale, furnished short-stay setups, and high-yield properties available for takeover in Nairobi and Kenya.',
+  alternates: {
+    canonical: '/airbnbs',
+  },
 };
 
 function parsePrice(value?: string) {
@@ -72,7 +75,10 @@ export default async function AirbnbsPage({ searchParams }: AirbnbsPageProps) {
   const where: Prisma.PropertyWhereInput = {
     status: 'AVAILABLE',
     isAirbnbReady: true,
-    NOT: { operationalAssets: 'RENTAL' },
+    OR: [
+      { operationalAssets: null },
+      { operationalAssets: { not: 'RENTAL' } },
+    ],
     ...(conditions.length ? { AND: conditions } : {}),
   };
 
@@ -97,7 +103,7 @@ export default async function AirbnbsPage({ searchParams }: AirbnbsPageProps) {
         <header className="max-w-3xl">
           <p className="text-sm font-semibold text-brand-navy">A distinct offering</p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight text-brand-darkest sm:text-4xl">
-            Airbnb setups & business takeovers
+            Turnkey Airbnb Businesses for Sale & Short-Stay Setups
           </h1>
           <p className="mt-2 text-sm text-slate-700 sm:text-base">
             Explore furnished properties and established short-stay businesses available to take over.

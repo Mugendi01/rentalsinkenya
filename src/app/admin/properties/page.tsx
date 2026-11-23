@@ -48,7 +48,7 @@ export default function AdminPropertiesPage() {
   }, []);
 
   const handleToggleStatus = async (id: string, currentStatus: string) => {
-    const nextStatus = currentStatus === 'AVAILABLE' ? 'SOLD' : 'AVAILABLE';
+    const nextStatus = currentStatus === 'AVAILABLE' ? 'HIDDEN' : 'AVAILABLE';
     try {
       setActionLoadingId(id);
       await fetch(`/api/properties/${id}`, {
@@ -300,7 +300,7 @@ export default function AdminPropertiesPage() {
                           type="button"
                           onClick={() => handleToggleStatus(prop.id, prop.status)}
                           disabled={isBusy}
-                          title="Click to toggle Available / Sold"
+                          title="Click to toggle Published (AVAILABLE) / Unpublished (HIDDEN)"
                           className={`px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase transition-all ${
                             prop.status === 'AVAILABLE'
                               ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800'

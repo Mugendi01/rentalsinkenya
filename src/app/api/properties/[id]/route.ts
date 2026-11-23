@@ -3,6 +3,7 @@ import { errorResponse } from '@/lib/http';
 import prisma from '@/lib/prisma';
 import { getCurrentAdmin } from '@/lib/auth';
 import { propertyFormSchema } from '@/lib/validations';
+import { revalidateListingPaths } from '@/lib/revalidate';
 
 interface RouteProps {
   params: { id: string };
@@ -89,6 +90,7 @@ export async function PUT(request: Request, { params }: RouteProps) {
       },
     }).catch(() => {});
 
+    revalidateListingPaths(updated.slug);
     return NextResponse.json({ success: true, property: updated });
   } catch (error: any) {
     return errorResponse(error, 'Failed to update property', 400);
@@ -108,6 +110,7 @@ export async function DELETE(request: Request, { params }: RouteProps) {
     }
 
     await prisma.property.delete({ where: { id: params.id } });
+    revalidateListingPaths(property.slug);
 
     await prisma.auditLog.create({
       data: {
@@ -155,6 +158,7 @@ export async function PATCH(request: Request, { params }: RouteProps) {
       },
     }).catch(() => {});
 
+    revalidateListingPaths(updated.slug);
     return NextResponse.json({ success: true, property: updated });
   } catch (error: any) {
     return errorResponse(error, 'Request failed', 500);

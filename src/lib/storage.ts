@@ -7,10 +7,25 @@ function getSupabaseUrl(): string | null {
   const explicit = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (explicit) return explicit.replace(/\/+$/, '');
 
-  // Derive from the pooler connection string: postgres.[PROJECT-REF]:password@...
-  const dbUrl = process.env.DATABASE_URL || '';
-  const match = dbUrl.match(/postgres(?:ql)?:\/\/postgres\.([a-z0-9]+):/i);
-  return match ? `https://${match[1]}.supabase.co` : null;
+  // Check DATABASE_URL and DIRECT_URL for project reference
+  const candidates = [process.env.DATABASE_URL, process.env.DIRECT_URL];
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+
+    // 1. Supavisor pooler connection string: postgres.[PROJECT-REF]:password@...
+    const poolerMatch = candidate.match(/postgres(?:ql)?:\/\/postgres\.([a-z0-9-]+):/i);
+    if (poolerMatch) return `https://${poolerMatch[1]}.supabase.co`;
+
+    // 2. Direct database host: @db.[PROJECT-REF].supabase.co
+    const directMatch = candidate.match(/@db\.([a-z0-9-]+)\.supabase\.co/i);
+    if (directMatch) return `https://${directMatch[1]}.supabase.co`;
+
+    // 3. Generic [PROJECT-REF].supabase.co in connection string
+    const hostMatch = candidate.match(/([a-z0-9-]+)\.supabase\.co/i);
+    if (hostMatch) return `https://${hostMatch[1]}.supabase.co`;
+  }
+
+  return null;
 }
 
 function getSupabaseKey(): string | null {
@@ -31,11 +46,17 @@ async function createPublicBucket(baseUrl: string, key: string) {
     },
     body: JSON.stringify({ id: BUCKET, name: BUCKET, public: true }),
   });
-  if (!res.ok && res.status !== 409) {
-    const text = await res.text();
-    if (!/already exists/i.test(text)) {
-      throw new Error(`Failed to create storage bucket "${BUCKET}": ${text}`);
-    }
+  if (!res.ok) {
+    // If bucket already exists, ensure it is public so uploaded photographs are accessible to visitors
+    await fetch(`${baseUrl}/storage/v1/bucket/${BUCKET}`, {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${key}`,
+        apikey: key,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ public: true }),
+    }).catch(() => {});
   }
 }
 

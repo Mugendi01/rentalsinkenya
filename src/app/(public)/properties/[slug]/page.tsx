@@ -73,25 +73,59 @@ export async function generateMetadata({
     });
 
     if (!property || property.status === 'HIDDEN') {
-      return { title: 'Property Not Found | Rentals Kenya' };
+      return {
+        title: 'Property Not Found | Rentals Kenya',
+        robots: { index: false, follow: false },
+      };
     }
 
-    const title = property.seoTitle || `${property.title} | Rentals Kenya`;
-    const description =
-      property.seoDescription ||
-      `Verified property in ${property.neighbourhood}, ${property.town}. Listed at ${formatKES(property.price)}. Experience quality living in Kenya.`;
+    const isTakeover = Boolean(property.isAirbnbReady && property.operationalAssets !== 'RENTAL');
+    const bedLabel = property.bedrooms === 0 ? 'Studio' : property.bedrooms ? `${property.bedrooms}-Bedroom` : '';
+    const locationSuffix = `${property.neighbourhood}, ${property.town}`;
+
+    let defaultTitle = '';
+    let defaultDescription = '';
+
+    if (isTakeover) {
+      defaultTitle = `${property.title} | Turnkey Airbnb For Sale in ${locationSuffix}`;
+      defaultDescription = `Turnkey Airbnb business for sale in ${locationSuffix}. Asking price: ${formatKES(property.price)}. Fully furnished with verified booking potential and operational handover.`;
+    } else {
+      defaultTitle = `${bedLabel ? bedLabel + ' ' : ''}${property.propertyType} for Rent in ${locationSuffix} | Rentals Kenya`;
+      defaultDescription = `Verified ${bedLabel ? bedLabel.toLowerCase() + ' ' : ''}${property.propertyType.toLowerCase()} for rent in ${locationSuffix}. Monthly rent: ${formatKES(property.monthlyRent || property.price)}. Book a private inspection with Rentals Kenya.`;
+    }
+
+    const title = property.seoTitle || defaultTitle;
+    const description = property.seoDescription || defaultDescription;
+    const propertyUrl = `https://rentalsinkenya.co.ke/properties/${property.slug}`;
 
     return {
       title,
       description,
+      alternates: {
+        canonical: propertyUrl,
+      },
       openGraph: {
+        title,
+        description,
+        url: propertyUrl,
+        type: 'website',
+        images: property.featuredImage
+          ? [{ url: property.featuredImage, alt: property.title }]
+          : [],
+      },
+      twitter: {
+        card: 'summary_large_image',
         title,
         description,
         images: property.featuredImage ? [property.featuredImage] : [],
       },
+      robots: {
+        index: property.status === 'AVAILABLE',
+        follow: true,
+      },
     };
   } catch (error) {
-    return { title: 'Rentals Kenya | Property Details' };
+    return { title: 'Property Details | Rentals Kenya' };
   }
 }
 
@@ -188,32 +222,91 @@ export default async function PropertyDetailPage({
     }
   }
 
-  const jsonLd = {
+  const propertyUrl = `https://rentalsinkenya.co.ke/properties/${property.slug}`;
+  const imagesList = property.images.map((img) => img.imageUrl);
+  if (property.featuredImage && !imagesList.includes(property.featuredImage)) {
+    imagesList.unshift(property.featuredImage);
+  }
+
+  const structuredData = {
     '@context': 'https://schema.org',
-    '@type': 'RealEstateListing',
-    name: property.title,
-    description: property.description,
-    url: `https://rentalsinkenya.co.ke/properties/${property.slug}`,
-    image: property.featuredImage,
-    offers: {
-      '@type': 'Offer',
-      price: displayPrice,
-      priceCurrency: 'KES',
-      availability: property.status === 'AVAILABLE' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut',
-    },
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: property.town,
-      addressRegion: property.county,
-      addressCountry: 'KE',
-    },
+    '@graph': [
+      {
+        '@type': isTakeover ? 'LodgingBusiness' : property.propertyType === 'House' ? 'SingleFamilyResidence' : 'Apartment',
+        '@id': `${propertyUrl}#property`,
+        name: property.title,
+        description: property.description,
+        url: propertyUrl,
+        image: imagesList,
+        numberOfRooms: property.bedrooms || 1,
+        numberOfBedrooms: property.bedrooms || 1,
+        numberOfBathroomsTotal: property.bathrooms,
+        floorSize: property.sizeSqft
+          ? {
+              '@type': 'QuantitativeValue',
+              value: property.sizeSqft,
+              unitCode: 'FTK',
+            }
+          : undefined,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: property.address || `${property.neighbourhood}, ${property.town}`,
+          addressLocality: property.town,
+          addressRegion: property.county,
+          addressCountry: 'KE',
+        },
+        amenityFeature: property.amenities.map((a) => ({
+          '@type': 'LocationFeatureSpecification',
+          name: a.amenity.name,
+          value: true,
+        })),
+        offers: {
+          '@type': 'Offer',
+          price: displayPrice,
+          priceCurrency: 'KES',
+          availability:
+            property.status === 'AVAILABLE'
+              ? 'https://schema.org/InStock'
+              : 'https://schema.org/SoldOut',
+          businessFunction: isTakeover
+            ? 'https://schema.org/SellAction'
+            : 'https://schema.org/LeaseOut',
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${propertyUrl}#breadcrumb`,
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Home',
+            item: 'https://rentalsinkenya.co.ke',
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: isTakeover ? 'Airbnb Takeovers' : 'Rentals',
+            item: isTakeover
+              ? 'https://rentalsinkenya.co.ke/airbnbs'
+              : 'https://rentalsinkenya.co.ke/rentals',
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: property.title,
+            item: propertyUrl,
+          },
+        ],
+      },
+    ],
   };
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
       />
 
       <div className="bg-[#F8F9FA] min-h-screen pb-24 sm:pb-20">
@@ -294,7 +387,19 @@ export default async function PropertyDetailPage({
             {/* Left Column: Gallery, Specs, Overview */}
             <div className="lg:col-span-8 space-y-8">
               {/* Image Gallery */}
-              <PropertyGallery images={property.images} title={property.title} />
+              {(() => {
+                const hasFeaturedInImages = property.images.some(
+                  (img) => img.imageUrl === property.featuredImage
+                );
+                const galleryImages =
+                  property.featuredImage && !hasFeaturedInImages
+                    ? [
+                        { id: 'featured', imageUrl: property.featuredImage, caption: property.title },
+                        ...property.images,
+                      ]
+                    : property.images;
+                return <PropertyGallery images={galleryImages} title={property.title} />;
+              })()}
 
               {/* Key Specs Pill Bar */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white p-4 sm:p-5 rounded-[2rem] border border-slate-200/80 shadow-sm text-center">

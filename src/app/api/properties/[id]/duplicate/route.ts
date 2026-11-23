@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { errorResponse } from '@/lib/http';
 import prisma from '@/lib/prisma';
 import { getCurrentAdmin } from '@/lib/auth';
+import { revalidateListingPaths } from '@/lib/revalidate';
 
 interface RouteProps {
   params: { id: string };
@@ -36,7 +37,7 @@ export async function POST(request: Request, { params }: RouteProps) {
         ...fields,
         title: newTitle,
         slug: newSlug,
-        status: 'AVAILABLE',
+        status: 'HIDDEN', // duplicated as unpublished draft copy
         isFeatured: false,
       },
     });
@@ -74,6 +75,7 @@ export async function POST(request: Request, { params }: RouteProps) {
       },
     }).catch(() => {});
 
+    revalidateListingPaths(copy.slug);
     return NextResponse.json({ success: true, property: copy });
   } catch (error: any) {
     return errorResponse(error, 'Request failed', 500);
