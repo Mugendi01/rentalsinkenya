@@ -119,7 +119,7 @@ export default function PropertyForm({ initialData, isEdit = false }: PropertyFo
   useEffect(() => {
     fetch('/api/amenities')
       .then((res) => res.json())
-      .then((data) => {
+      .then((data) => 
         if (data.amenities) setAvailableAmenities(data.amenities);
       })
       .catch(console.error);
