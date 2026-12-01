@@ -30,7 +30,7 @@ interface PropertyFormProps {
 interface PropertyFormState {
   listingCategory: 'RENTAL' | 'AIRBNB';
   operationalAssets?: string | null;
-  monthlyRent?: number;
+  monthlyRent?: number | string;
   title: string;
   slug: string;
   description: string;
@@ -71,13 +71,20 @@ export default function PropertyForm({ initialData, isEdit = false }: PropertyFo
 
   // Amenities from backend
   const [availableAmenities, setAvailableAmenities] = useState<any[]>([]);
+  const [loadingAmenities, setLoadingAmenities] = useState(true);
+  const [amenitiesError, setAmenitiesError] = useState<string | null>(null);
 
   // Form State
   const isInitialRental = initialData?.operationalAssets === 'RENTAL' || initialData?.isAirbnbReady === false;
   const [formData, setFormData] = useState<PropertyFormState>({
     listingCategory: isInitialRental ? 'RENTAL' : 'AIRBNB',
     operationalAssets: initialData?.operationalAssets || (isInitialRental ? 'RENTAL' : 'AIRBNB'),
-    monthlyRent: initialData?.monthlyRent || (initialData?.price && initialData.price < 500000 ? initialData.price : 65000),
+    monthlyRent:
+      initialData?.monthlyRent !== null && initialData?.monthlyRent !== undefined
+        ? initialData.monthlyRent
+        : isInitialRental && initialData?.price && initialData.price < 500000
+          ? initialData.price
+          : '',
     title: initialData?.title || '',
     slug: initialData?.slug || '',
     description: initialData?.description || '',
@@ -106,7 +113,11 @@ export default function PropertyForm({ initialData, isEdit = false }: PropertyFo
     featuredImage: initialData?.featuredImage || '',
     seoTitle: initialData?.seoTitle || '',
     seoDescription: initialData?.seoDescription || '',
-    amenities: (initialData?.amenities?.map((a: any) => a.amenityId || a.id) || []) as string[],
+    amenities: (
+      initialData?.amenities
+        ?.map((a: any) => (typeof a === 'string' ? a : a.amenityId || a.amenity?.id || a.id))
+        .filter(Boolean) || []
+    ) as string[],
     images: (initialData?.images?.map((img: any) => img.imageUrl) || [
       'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80',
     ]) as string[],
@@ -117,12 +128,29 @@ export default function PropertyForm({ initialData, isEdit = false }: PropertyFo
 
   // Load amenities list
   useEffect(() => {
+    let active = true;
+    setLoadingAmenities(true);
+    setAmenitiesError(null);
     fetch('/api/amenities')
-      .then((res) => res.json())
-      .then((data) => 
-        if (data.amenities) setAvailableAmenities(data.amenities);
+      .then(async (res) => {
+        if (!res.ok) throw new Error('Failed to load amenities');
+        return res.json();
       })
-      .catch(console.error);
+      .then((data) => {
+        if (active && Array.isArray(data.amenities)) {
+          setAvailableAmenities(data.amenities);
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+        if (active) setAmenitiesError('Could not load amenities list.');
+      })
+      .finally(() => {
+        if (active) setLoadingAmenities(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Auto-generate slug from title if new
@@ -245,11 +273,19 @@ export default function PropertyForm({ initialData, isEdit = false }: PropertyFo
     setError(null);
 
     const isRental = formData.listingCategory === 'RENTAL';
+    const parsedMonthlyRent =
+      formData.monthlyRent !== '' && formData.monthlyRent !== null && formData.monthlyRent !== undefined
+        ? parseFloat(formData.monthlyRent.toString())
+        : null;
     const payload = {
       ...formData,
       operationalAssets: isRental ? 'RENTAL' : (formData.operationalAssets || 'AIRBNB'),
       isAirbnbReady: !isRental,
-      monthlyRent: isRental ? parseFloat(formData.price.toString()) : (formData.monthlyRent ? parseFloat(formData.monthlyRent.toString()) : null),
+      monthlyRent: isRental
+        ? parseFloat(formData.price.toString())
+        : parsedMonthlyRent !== null && Number.isFinite(parsedMonthlyRent)
+          ? parsedMonthlyRent
+          : null,
       status: targetStatus || formData.status,
       featuredImage: formData.images[0] || null,
       sizeSqft: formData.sizeSqft ? parseInt(formData.sizeSqft.toString()) : null,
@@ -602,7 +638,7 @@ export default function PropertyForm({ initialData, isEdit = false }: PropertyFo
           </div>
 
           <div className="space-y-5">
-            {/* Price & Airbnb Ready Toggle */}
+            {/* Price, Monthly Rent & Airbnb Ready Toggle */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
@@ -624,6 +660,63 @@ export default function PropertyForm({ initialData, isEdit = false }: PropertyFo
                 </span>
               </div>
 
+              {formData.listingCategory === 'AIRBNB' ? (
+                <div>
+                  <label
+                    htmlFor="monthly-rent-kes"
+                    className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1"
+                  >
+                    Monthly Rent (KES)
+                  </label>
+                  <input
+                    id="monthly-rent-kes"
+                    type="number"
+                    min="0"
+                    step="500"
+                    placeholder="Enter actual monthly rent (e.g. 55000)"
+                    value={formData.monthlyRent ?? ''}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      const parsed = parseFloat(raw);
+                      setFormData((prev) => ({
+                        ...prev,
+                        monthlyRent: raw === '' || Number.isNaN(parsed) ? '' : parsed,
+                      }));
+                    }}
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base font-extrabold text-slate-900"
+                  />
+                  <span className="text-xs text-slate-500 font-medium mt-1 block">
+                    {formData.monthlyRent !== '' &&
+                    formData.monthlyRent !== undefined &&
+                    Number(formData.monthlyRent) > 0
+                      ? `Tenancy rent: ${formatKES(Number(formData.monthlyRent))} / month`
+                      : 'Actual monthly tenancy rent (separate from asking/takeover price)'}
+                  </span>
+                </div>
+              ) : (
+                <div className="flex flex-col justify-center p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                  <label className="flex items-center gap-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={formData.isAirbnbReady}
+                      onChange={(e) => setFormData({ ...formData, isAirbnbReady: e.target.checked })}
+                      className="w-5 h-5 rounded text-sky-600 focus:ring-sky-500 border-slate-300"
+                    />
+                    <div>
+                      <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                        <Sparkles className="w-4 h-4 text-sky-500" />
+                        Mark as &quot;Airbnb Ready&quot;
+                      </span>
+                      <span className="text-[11px] text-slate-500 block">
+                        Displays verified badge on property cards and details page.
+                      </span>
+                    </div>
+                  </label>
+                </div>
+              )}
+            </div>
+
+            {formData.listingCategory === 'AIRBNB' && (
               <div className="flex flex-col justify-center p-4 bg-slate-50 rounded-2xl border border-slate-200">
                 <label className="flex items-center gap-3 cursor-pointer">
                   <input
@@ -635,7 +728,7 @@ export default function PropertyForm({ initialData, isEdit = false }: PropertyFo
                   <div>
                     <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                       <Sparkles className="w-4 h-4 text-sky-500" />
-                      Mark as "Airbnb Ready"
+                      Mark as &quot;Airbnb Ready&quot;
                     </span>
                     <span className="text-[11px] text-slate-500 block">
                       Displays verified badge on property cards and details page.
@@ -643,7 +736,7 @@ export default function PropertyForm({ initialData, isEdit = false }: PropertyFo
                   </div>
                 </label>
               </div>
-            </div>
+            )}
 
             {/* Nightly Rate, Occupancy, Service Charge */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
@@ -765,39 +858,58 @@ export default function PropertyForm({ initialData, isEdit = false }: PropertyFo
       {/* STEP 3: AMENITIES CHECKBOXES */}
       {step === 3 && (
         <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm space-y-6 animate-in fade-in duration-200">
-          <div>
-            <h2 className="text-lg font-black text-slate-900 tracking-tight">
-              Step 3: Select Building & Apartment Amenities
-            </h2>
-            <p className="text-xs text-slate-500">
-              Click checkboxes to toggle features included in this property.
-            </p>
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-black text-slate-900 tracking-tight">
+                Step 3: Select Building & Apartment Amenities
+              </h2>
+              <p className="text-xs text-slate-500">
+                Click checkboxes to toggle features included in this property.
+              </p>
+            </div>
+            <span className="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold whitespace-nowrap">
+              {formData.amenities.length} selected
+            </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-            {availableAmenities.map((amenity) => {
-              const isSelected = formData.amenities.includes(amenity.id);
-              return (
-                <button
-                  key={amenity.id}
-                  type="button"
-                  onClick={() => toggleAmenity(amenity.id)}
-                  className={`p-3.5 rounded-2xl border text-left flex items-center justify-between gap-2 transition-all ${
-                    isSelected
-                      ? 'bg-sky-50 border-sky-400 text-brand-navy font-bold shadow-sm'
-                      : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                  }`}
-                >
-                  <span className="text-xs">{amenity.name}</span>
-                  {isSelected ? (
-                    <CheckCircle className="w-4 h-4 text-sky-600 flex-shrink-0" />
-                  ) : (
-                    <div className="w-4 h-4 rounded-full border border-slate-300 flex-shrink-0" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
+          {loadingAmenities ? (
+            <div className="py-8 flex items-center justify-center gap-2 text-xs text-slate-500">
+              <Loader2 className="w-4 h-4 animate-spin text-sky-600" />
+              <span>Loading amenities...</span>
+            </div>
+          ) : amenitiesError ? (
+            <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
+              {amenitiesError}
+            </div>
+          ) : availableAmenities.length === 0 ? (
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-500">
+              No amenities available.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+              {availableAmenities.map((amenity) => {
+                const isSelected = formData.amenities.includes(amenity.id);
+                return (
+                  <label
+                    key={amenity.id}
+                    className={`p-3.5 rounded-2xl border text-left flex items-center gap-3 cursor-pointer transition-all select-none ${
+                      isSelected
+                        ? 'bg-sky-50 border-sky-500 text-brand-navy font-bold shadow-sm ring-1 ring-sky-400/40'
+                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() => toggleAmenity(amenity.id)}
+                      className="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500 accent-sky-600 flex-shrink-0 cursor-pointer"
+                    />
+                    <span className="text-xs leading-snug">{amenity.name}</span>
+                  </label>
+                );
+              })}
+            </div>
+          )}
 
           <div className="flex justify-between pt-4 border-t border-slate-100">
             <button
@@ -1033,6 +1145,13 @@ export default function PropertyForm({ initialData, isEdit = false }: PropertyFo
                 <span><strong>Title:</strong> {formData.title || 'Untitled'}</span>
                 <span><strong>Location:</strong> {formData.neighbourhood}, {formData.county}</span>
                 <span><strong>Price:</strong> {formatKES(formData.price)}</span>
+                {formData.listingCategory === 'AIRBNB' &&
+                  formData.monthlyRent !== '' &&
+                  formData.monthlyRent !== undefined && (
+                    <span>
+                      <strong>Monthly Rent:</strong> {formatKES(Number(formData.monthlyRent))}/mo
+                    </span>
+                  )}
                 <span><strong>Type:</strong> {formData.bedrooms} Bed {formData.propertyType}</span>
                 <span><strong>Yield:</strong> ~{formData.estRoiPercentage}% ROI</span>
                 <span><strong>Amenities:</strong> {formData.amenities.length} selected</span>
